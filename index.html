@@ -4,13 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Wrapped Slide Deck</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&display=swap">
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <div class="deck-shell">
     <div class="progress-bar" id="progressBar"></div>
-
     <div class="card">
+      <div class="card-wallpaper" aria-hidden="true"></div>
       <div id="slidesContainer">
         <!-- Slide 1: Cover & Overview -->
         <section class="slide active" data-title="Overview">
@@ -67,7 +68,15 @@
           <div class="month-chart" id="monthChart"></div>
         </section>
 
-        <!-- Slide 7: Share Card -->
+        <!-- Slide 7: Top 100 Songs -->
+        <section class="slide" data-title="Top 100 Songs">
+          <div class="eyebrow">Playlist Archive</div>
+          <h2>Top 100 Songs</h2>
+          <p class="subtitle">Your most-spun tracks ranked with a quick listening note.</p>
+          <div class="top100-scroll" id="top100List" role="region" aria-label="Top 100 Songs"></div>
+        </section>
+
+        <!-- Slide 8: Share Card -->
         <section class="slide" data-title="Share Card">
           <div class="share-mode-bar" role="group" aria-label="Share card style">
             <button type="button" class="mode-btn active" data-mode="recap">Recap Card</button>
@@ -78,19 +87,19 @@
             <div class="share-actions">
               <button class="download-btn" id="downloadPngBtn" type="button">Download PNG</button>
               <p class="share-note">
-                Exports a crisp <strong>1080×1350</strong> PNG using HTML5 Canvas—with your #1 artist photo on the Recap Card or ruled rows on My Top Genres.
+                Exports a crisp <strong>1080×1920</strong> PNG using HTML5 Canvas—with your #1 artist photo on the Recap Card or ruled rows on My Top Genres.
               </p>
               <p class="status-note" id="exportStatus"></p>
             </div>
           </div>
         </section>
-      </div> <!-- fixed closing tag -->
+      </div>
 
       <div class="controls">
         <div class="nav-group">
           <button id="prevBtn" aria-label="Previous slide">← Prev</button>
           <button id="nextBtn" aria-label="Next slide">Next →</button>
-          <span class="slide-counter" id="slideCounter">1 / 7</span>
+          <span class="slide-counter" id="slideCounter">1 / 8</span>
         </div>
         <label class="file-btn" for="fileInput">Load JSON</label>
         <input id="fileInput" type="file" accept=".json,application/json" />

@@ -11,3 +11,4 @@ logrotate.state
 *.bak
 art_cache/
 *.zip
+overrides/

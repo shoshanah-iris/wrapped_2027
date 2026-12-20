@@ -253,8 +253,39 @@ def build_summary(df_year: pd.DataFrame, year: int, tz: str, top_n: int) -> dict
             for period, plays in monthly_series.items()
         ],
         "monthly_top_artists": compute_monthly_top_artists(df_year, year),
+        "top_100_tracks": build_top_100_tracks(df_year),
     }
 
+def build_top_100_tracks(df_year: pd.DataFrame) -> list[dict]:
+    if df_year.empty:
+        return []
+    total = len(df_year)
+    grouped = (
+        df_year.groupby(["artist", "track"], as_index=False)
+        .agg(
+            plays=("uts", "count"),
+            last_uts=("uts", "max"),
+            peak_day=("local_date", lambda s: s.value_counts().index[0]),
+            peak_day_plays=("local_date", lambda s: int(s.value_counts().iloc[0])),
+        )
+        .sort_values(["plays", "last_uts"], ascending=[False, False])
+        .head(100)
+    )
+    out = []
+    for _, row in grouped.iterrows():
+        plays = int(row["plays"])
+        share = round((plays / total) * 100, 1)
+        if int(row["peak_day_plays"]) >= 2:
+            note = f"{plays} {'play' if plays == 1 else 'plays'} · peak {row['peak_day']} ({int(row['peak_day_plays'])}x)"
+        else:
+            note = f"{plays} {'play' if plays == 1 else 'plays'} · {share}% of year"
+        out.append({
+            "artist": row["artist"],
+            "track": row["track"],
+            "plays": plays,
+            "note": note,
+        })
+    return out
 
 def main() -> None:
     args = parse_args()

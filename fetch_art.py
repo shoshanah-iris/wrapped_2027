@@ -295,12 +295,17 @@ def main() -> None:
         )
         item["art"] = rel_path or album_art_by_artist.get(a.lower())
 
+    artist_art_by_lower = {
+        (item.get("artist") or "").strip().lower(): item["art"]
+        for item in data.get("top_artists", [])
+        if item.get("artist") and item.get("art")
+    }
+
     for t in data.get("top_tracks", []):
         if t.get("art") and Path(t["art"]).exists():
             continue
         a = (t.get("artist") or "").strip().lower()
-        t["art"] = album_art_by_artist.get(a) or artist_art.get(a)
-
+        t["art"] = album_art_by_artist.get(a) or artist_art_by_lower.get(a)
     summary_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
     print(f"Updated {summary_path} with cached art paths.")
 

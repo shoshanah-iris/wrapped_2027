@@ -4,32 +4,62 @@ const prevBtn = document.getElementById("prevBtn");
 const nextBtn = document.getElementById("nextBtn");
 const slideCounter = document.getElementById("slideCounter");
 const loadStatus = document.getElementById("loadStatus");
+const fileInput = document.getElementById("fileInput");
+
 let current = 0;
+let progressSegments = [];
 
-slides.forEach((_, idx) => {
-  const seg = document.createElement("div");
-  seg.className = "progress-segment";
-  seg.innerHTML = '<div class="fill"></div>';
-  seg.addEventListener("click", () => goTo(idx));
-  progressBar.appendChild(seg);
-});
+function buildProgress() {
+  if (!progressBar) return;
+  progressBar.innerHTML = "";
+  progressSegments = slides.map((_, idx) => {
+    const seg = document.createElement("div");
+    seg.className = "progress-segment";
+    seg.dataset.index = String(idx);
+    seg.setAttribute("role", "button");
+    seg.setAttribute("tabindex", "0");
+    seg.setAttribute("aria-label", `Go to slide ${idx + 1}`);
+    seg.innerHTML = '<div class="fill"></div>';
 
-function goTo(index) {
-  current = Math.max(0, Math.min(slides.length - 1, index));
-  slides.forEach((s, i) => s.classList.toggle("active", i === current));
-  progressBar.querySelectorAll(".progress-segment").forEach((seg, i) => {
-    seg.classList.toggle("done", i < current);
-    seg.classList.toggle("active", i === current);
+    const jump = () => goTo(idx);
+    seg.addEventListener("click", jump);
+    seg.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        jump();
+      }
+    });
+
+    progressBar.appendChild(seg);
+    return seg;
   });
-  prevBtn.disabled = current === 0;
-  nextBtn.disabled = current === slides.length - 1;
-  slideCounter.textContent = `${current + 1} / ${slides.length}`;
 }
 
-prevBtn.addEventListener("click", () => goTo(current - 1));
-nextBtn.addEventListener("click", () => goTo(current + 1));
+function goTo(index) {
+  if (!slides.length) return;
+  current = Math.max(0, Math.min(index, slides.length - 1));
+
+  slides.forEach((slide, i) => {
+    slide.classList.toggle("active", i === current);
+  });
+
+  progressSegments.forEach((seg, i) => {
+    seg.classList.toggle("active", i === current);
+    seg.classList.toggle("done", i < current);
+  });
+
+  if (slideCounter) {
+    slideCounter.textContent = `${current + 1} / ${slides.length}`;
+  }
+  if (prevBtn) prevBtn.disabled = current === 0;
+  if (nextBtn) nextBtn.disabled = current === slides.length - 1;
+}
+
+prevBtn?.addEventListener("click", () => goTo(current - 1));
+nextBtn?.addEventListener("click", () => goTo(current + 1));
 
 window.addEventListener("keydown", (e) => {
+  if (e.target?.closest(".top100-scroll")) return;
   if (e.key === "ArrowRight" || e.key === " ") {
     e.preventDefault();
     goTo(current + 1);
@@ -40,29 +70,37 @@ window.addEventListener("keydown", (e) => {
 });
 
 fetch("./summary.json")
-  .then(res => {
-    if (!res.ok) throw new Error("HTTP " + res.status);
+  .then((res) => {
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return res.json();
   })
-  .then(data => renderSummary(data))
+  .then((data) => {
+    window.latestSummary = data;
+    renderSummary(data);
+  })
   .catch(() => {
-    loadStatus.textContent = "Could not auto-fetch summary.json. Serve this folder with Python or click Load JSON.";
+    if (loadStatus) {
+      loadStatus.textContent =
+        "Could not auto-fetch summary.json. Serve this folder with Python or click Load JSON.";
+    }
   });
 
-document.getElementById("fileInput").addEventListener("change", (e) => {
+fileInput?.addEventListener("change", (e) => {
   const file = e.target.files?.[0];
   if (!file) return;
   const reader = new FileReader();
   reader.onload = () => {
     try {
       const parsed = JSON.parse(String(reader.result));
+      window.latestSummary = parsed;
       renderSummary(parsed);
-      loadStatus.textContent = `Loaded ${file.name}`;
+      if (loadStatus) loadStatus.textContent = `Loaded ${file.name}`;
     } catch {
-      loadStatus.textContent = "Invalid JSON file.";
+      if (loadStatus) loadStatus.textContent = "Invalid JSON file.";
     }
   };
   reader.readAsText(file);
 });
 
+buildProgress();
 goTo(0);

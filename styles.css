@@ -1,22 +1,22 @@
 :root {
   --brown-deep: #2b1d1a;
   --brown-warm: #4a332d;
-  --brown-soft: #6e4f46;
-  --purple-deep: #3d2154;
-  --purple-mid: #6b3fa0;
+  --brown-soft: #9a756a;
+  --purple-deep: #452154;
+  --purple-mid: #863fa0;
   --periwinkle: #8f9cf0;
   --periwinkle-soft: #c5cdfa;
-  --pink: #f48fb1;
-  --pink-bright: #ff6fa8;
-  --cream: #fdf6f0;
-  --glass: rgba(43, 29, 26, 0.58);
-  --glass-border: rgba(244, 143, 177, 0.28);
+  --pink: #ff81f2;
+  --pink-bright: #ff5ace;
+  --cream: #f8ffa4;
+  --glass: rgba(43, 26, 36, 0.58);
+  --glass-border: rgba(255, 112, 212, 0.921);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
-  font-family: "Arial Rounded MT Bold", "Arial Rounded MT", Arial, sans-serif;
+  font-family: "Arial Rounded MT Bold", "Arial Rounded MT", "Nunito", ui-rounded, sans-serif;
   background:
     radial-gradient(circle at 15% 15%, rgba(244, 143, 177, 0.28), transparent 42%),
     radial-gradient(circle at 85% 20%, rgba(143, 156, 240, 0.30), transparent 45%),
@@ -81,6 +81,30 @@ body {
   overflow: hidden;
 }
 
+card-wallpaper {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(
+      160deg,
+      rgba(43, 29, 26, 0.55) 0%,
+      rgba(61, 33, 84, 0.55) 55%,
+      rgba(43, 29, 26, 0.65) 100%
+    ),
+    url("./assets/wallpaper.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0.75;
+}
+
+.card > *:not(.card-wallpaper) {
+  position: relative;
+  z-index: 1;
+}
+
 .card::before {
   content: "";
   position: absolute;
@@ -89,6 +113,50 @@ body {
   height: 240px;
   background: radial-gradient(circle, rgba(255, 111, 168, 0.2), transparent 70%);
   pointer-events: none;
+}
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.55;
+  background-image:
+    radial-gradient(2px 2px at 14% 22%, var(--cream) 98%, transparent),
+    radial-gradient(2.5px 2.5px at 84% 18%, var(--pink) 98%, transparent),
+    radial-gradient(1.5px 1.5px at 72% 44%, var(--periwinkle-soft) 98%, transparent),
+    radial-gradient(2px 2px at 26% 76%, var(--pink-bright) 98%, transparent),
+    radial-gradient(1.5px 1.5px at 91% 81%, var(--cream) 98%, transparent),
+    radial-gradient(2px 2px at 52% 12%, var(--periwinkle) 98%, transparent);
+  animation: sparkleTwinkle 3.8s ease-in-out infinite alternate;
+}
+
+@keyframes sparkleTwinkle {
+  0% {
+    opacity: 0.25;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 0.72;
+    transform: scale(1.01);
+  }
+  100% {
+    opacity: 0.35;
+    transform: scale(0.99);
+  }
+}
+
+/* Keep slide content and controls clickable above the sparkles */
+.card > * {
+  position: relative;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card::after {
+    animation: none;
+    opacity: 0.4;
+  }
 }
 
 .slide {
@@ -206,7 +274,7 @@ h2 {
   left: 0;
   top: 0;
   bottom: 0;
-  background: linear-gradient(90deg, rgba(244, 143, 177, 0.22), rgba(143, 156, 240, 0.22));
+  background: linear-gradient(90deg, rgb(255 82 166 / 28%), rgb(107 121 255 / 38%));
   z-index: 0;
   transition: width 0.55s ease;
 }
@@ -215,23 +283,25 @@ h2 {
   position: relative;
   z-index: 1;
   font-weight: 800;
-  font-size: 1rem;
-  color: var(--pink);
+  font-size: 2rem;
+  color: var(--periwinkle);
   text-align: center;
 }
 
 .rank-thumb {
-  width: 68px;
-  height: 68px;
+  width: 88px;
+  height: 88px;
   border-radius: 12px;
   object-fit: cover;
-  border: 1px solid rgba(244, 143, 177, 0.35);
+  border: 3px solid rgb(241 146 255);
+  box-shadow: 0 0 20px rgba(241, 146, 255, 0.85);
   position: relative;
   z-index: 1;
 }
 
 .rank-thumb.artist {
   border-radius: 999px;
+  box-shadow: 0 0 20px rgba(241, 146, 255, 0.85);
 }
 
 .rank-thumb.fallback {
@@ -257,12 +327,12 @@ h2 {
 
 .rank-title {
   font-weight: 700;
-  font-size: 1rem;
+  font-size: 1.25rem;
   color: var(--cream);
 }
 
 .rank-sub {
-  font-size: 0.82rem;
+  font-size: 1rem;
   color: var(--periwinkle-soft);
   margin-top: 2px;
 }
@@ -270,9 +340,9 @@ h2 {
 .rank-plays {
   margin-top: 4px;
   font-weight: 700;
-  font-size: 0.85rem;
+  font-size: 1rem;
   color: var(--cream);
-  background: rgba(107, 63, 160, 0.48);
+  background: rgb(160 63 137 / 48%);
   padding: 4px 12px;
   border-radius: 999px;
   white-space: nowrap;
@@ -523,93 +593,131 @@ h2 {
 }
 
 .share-preview.mode-recap {
+  aspect-ratio: 9 / 16;   /* closer to Spotify Wrapped story ratio */
   padding: 0;
   overflow: hidden;
   background: #1a1216;
+  display: flex;
+  flex-direction: column;
   justify-content: flex-start;
 }
 
 .recap-hero-wrap {
   position: relative;
   width: 100%;
-  aspect-ratio: 1 / 1;
-  padding: 18px 18px 10px;
+  height: 44%;            /* shrinks the image area so metrics fit below */
+  padding: 20px 28px 16px;
   background:
     conic-gradient(from 140deg at 50% 45%, var(--pink-bright), var(--periwinkle), var(--purple-mid), #6ee7b7, var(--pink-bright));
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 .recap-hero-wrap::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent 52%, #1a1216 100%);
+  background: linear-gradient(180deg, transparent 58%, #1a1216 100%);
   pointer-events: none;
 }
 
 .recap-hero-img {
   position: relative;
   z-index: 1;
-  width: 100%;
-  height: 100%;
+  width: 78%;             /* gives the hero photo border/breathing room */
+  aspect-ratio: 1 / 1;
   object-fit: cover;
   border-radius: 6px;
-  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55);
+  box-shadow: 0px 0px 35px rgb(249 255 144 / 85%);
 }
 
 .recap-body {
   position: relative;
   z-index: 2;
-  margin-top: -18px;
-  padding: 0 16px 14px;
+  margin-top: 0;          /* removes the negative overlap */
+  padding: 10px 20px 16px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   flex: 1;
+  gap: 10px;
 }
 
 .recap-cols {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  font-size: 0.7rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  font-size: 1rem;
+  font-weight: 800;
+  justify-items: stretch;
+}
+
+.recap-cols > div {
+  min-width: 0;
 }
 
 .recap-col-title {
-  color: var(--pink);
-  font-weight: 700;
-  margin-bottom: 4px;
+  color: var(--periwinkle);
+  font-size: 0.85rem;
+  font-weight: 550;
+  margin-bottom: 5px;
 }
 
 .recap-row {
-  color: var(--cream);
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--pink);
+  line-height: 1.5;
+  min-width: 0;
+}
+
+/* Only style the rank number, not the title span */
+.recap-row > span:first-child {
+  flex: 0 0 11px;
+  color: var(--periwinkle);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Truncate the artist/song title with "..." */
+.recap-label {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  line-height: 1.45;
+  min-width: 0;
 }
-
-.recap-row span { color: var(--periwinkle-soft); margin-right: 4px; font-weight: 700; }
 
 .recap-stats {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-top: 10px;
+  gap: 10px;
+  margin-top: 6px;
 }
 
-.recap-stat-lbl { font-size: 0.62rem; color: var(--periwinkle-soft); }
-.recap-stat-val { font-size: 0.96rem; font-weight: 800; color: var(--pink); }
+.recap-stat-lbl {
+  color: var(--periwinkle);
+  font-size: 0.85rem;
+  font-weight: 550;
+  margin-bottom: 5px;
+}
+
+.recap-stat-val {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--pink);
+}
 
 .recap-foot {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  font-size: 0.6rem;
-  letter-spacing: 0.08em;
+  align-items: right;
+  font-size: 0.58rem;
+  letter-spacing: 0.1em;
   color: var(--periwinkle-soft);
-  margin-top: 8px;
+  margin-top: 4px;
 }
 
 .share-preview.mode-genres {
@@ -643,8 +751,72 @@ h2 {
   border-bottom: 1px solid rgba(253, 246, 240, 0.25);
 }
 
-.genre-num { font-size: 0.72rem; color: var(--periwinkle-soft); font-weight: 700; }
+.genre-num { font-size: 0.72rem; color: var(--periwinkle); font-weight: 700; }
 .genre-name { font-size: 0.95rem; font-weight: 800; font-style: italic; color: var(--cream); }
+
+.top100-scroll {
+  max-height: min(54vh, 460px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  padding-right: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.top100-row {
+  display: grid;
+  grid-template-columns: 38px 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.top100-rank {
+  font-weight: 800;
+  color: #8f9cf0;
+  text-align: right;
+}
+
+.top100-thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.top100-meta {
+  min-width: 0;
+}
+
+.top100-title,
+.top100-artist,
+.top100-note {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.top100-title {
+  font-weight: 700;
+  color: #ff81f2;
+}
+
+.top100-artist {
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+
+.top100-note {
+  font-size: 0.82rem;
+  color: #f8ffa4;
+  max-width: 210px;
+  text-align: right;
+}
 
 /* 7. Controls & Responsive Media Queries */
 .controls {

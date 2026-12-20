@@ -146,7 +146,7 @@ function renderSummary(data) {
       `Your biggest month was ${MONTH_LABELS[idx] || peak.month} with ${peak.plays} ${peak.plays === 1 ? "scrobble" : "scrobbles"}.`;
   }
 
-  document.getElementById("monthChart").innerHTML = months.map((m, i) => {
+document.getElementById("monthChart").innerHTML = months.map((m, i) => {
     const label = MONTH_LABELS[i] || m.month;
     const heightPct = m.plays === 0 ? 3 : Math.max(10, Math.round((m.plays / maxM) * 78));
     return `
@@ -158,6 +158,55 @@ function renderSummary(data) {
     `;
   }).join("");
 
+  renderTop100(data);
   renderSharePreview(data);
   document.getElementById("loadStatus").textContent = "";
+}
+
+function renderTop100(data) {
+  const container = document.getElementById("top100List");
+  if (!container) return;
+
+  const tracks = Array.isArray(data.top_100_tracks) && data.top_100_tracks.length
+    ? data.top_100_tracks.slice(0, 100)
+    : (data.top_tracks || []).slice(0, 100);
+
+  const artByTrack = new Map(
+    (data.top_tracks || [])
+      .filter(t => t.art)
+      .map(t => [`${(t.artist || "").toLowerCase()}::${(t.track || "").toLowerCase()}`, t.art])
+  );
+  const artByArtist = new Map(
+    (data.top_artists || [])
+      .filter(a => a.art)
+      .map(a => [(a.artist || "").toLowerCase(), a.art])
+  );
+
+  if (!tracks.length) {
+    container.innerHTML = `<div class="empty-state">No songs in this summary yet.</div>`;
+    return;
+  }
+
+  container.innerHTML = tracks.map((item, idx) => {
+    const artistKey = (item.artist || "").toLowerCase();
+    const trackKey = `${artistKey}::${(item.track || "").toLowerCase()}`;
+    const art = item.art || artByTrack.get(trackKey) || artByArtist.get(artistKey) || "";
+    const note = item.note || `${item.plays ?? 0} ${item.plays === 1 ? "play" : "plays"}`;
+
+    const thumbHtml = art
+      ? `<img class="top100-thumb" src="${escapeHtml(art)}" alt="" loading="lazy" />`
+      : `<div class="top100-thumb fallback" aria-hidden="true">♪</div>`;
+
+    return `
+      <div class="top100-row">
+        <span class="top100-rank">${idx + 1}</span>
+        ${thumbHtml}
+        <div class="top100-meta">
+          <div class="top100-title">${escapeHtml(item.track || "")}</div>
+          <div class="top100-artist">${escapeHtml(item.artist || "")}</div>
+        </div>
+        <div class="top100-note" title="${escapeHtml(note)}">${escapeHtml(note)}</div>
+      </div>
+    `;
+  }).join("");
 }

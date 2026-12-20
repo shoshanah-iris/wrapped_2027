@@ -1,3 +1,5 @@
+const DECK_FONT = '"Arial Rounded MT Bold", "Arial Rounded MT", Arial, sans-serif';
+
 let shareMode = "recap";
 
 function drawRoundedRect(ctx, x, y, w, h, r) {
@@ -12,6 +14,24 @@ function drawRoundedRect(ctx, x, y, w, h, r) {
   ctx.lineTo(x, y + r);
   ctx.quadraticCurveTo(x, y, x + r, y);
   ctx.closePath();
+}
+
+function drawSparkle(ctx, cx, cy, outerR, color = "rgba(253, 246, 240, 0.72)") {
+  const innerR = outerR * 0.14;
+  ctx.save();
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const r = i % 2 === 0 ? outerR : innerR;
+    const angle = (i * Math.PI) / 4;
+    const x = cx + Math.cos(angle) * r;
+    const y = cy + Math.sin(angle) * r;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
 }
 
 function getGenresList(data) {
@@ -49,7 +69,7 @@ function renderSharePreview(data) {
           </div>
         `).join("")}
       </div>
-      <div class="recap-foot"><span>●</span><span>${escapeHtml(year)} WRAPPED ARCHIVE</span></div>
+      <div class="recap-foot"><span>${escapeHtml(year)} WRAPPED ARCHIVE</span></div>
     `;
     return;
   }
@@ -57,7 +77,7 @@ function renderSharePreview(data) {
   const heroSrc = artists[0]?.art || "";
   const heroHtml = heroSrc
     ? `<img class="recap-hero-img" src="${escapeHtml(heroSrc)}" alt="${escapeHtml(artists[0].artist)}" />`
-    : `<div class="recap-hero-img rank-thumb fallback" style="width:100%;height:100%;font-size:2rem;">♪</div>`;
+    : `<div class="recap-hero-img rank-thumb fallback" style="width:78%;aspect-ratio:1/1;font-size:2rem;">♪</div>`;
 
   preview.className = "share-preview mode-recap";
   preview.innerHTML = `
@@ -66,11 +86,11 @@ function renderSharePreview(data) {
       <div class="recap-cols">
         <div>
           <div class="recap-col-title">Top Artists</div>
-          ${artists.map((a, i) => `<div class="recap-row"><span>${i + 1}</span>${escapeHtml(a.artist)}</div>`).join("")}
+          ${artists.map((a, i) => `<div class="recap-row"><span>${i + 1}</span><span class="recap-label">${escapeHtml(a.artist)}</span></div>`).join("")}
         </div>
         <div>
           <div class="recap-col-title">Top Songs</div>
-          ${tracks.map((t, i) => `<div class="recap-row"><span>${i + 1}</span>${escapeHtml(t.track)}</div>`).join("")}
+          ${tracks.map((t, i) => `<div class="recap-row"><span>${i + 1}</span><span class="recap-label">${escapeHtml(t.track)}</span></div>`).join("")}
         </div>
       </div>
       <div>
@@ -78,7 +98,7 @@ function renderSharePreview(data) {
           <div><div class="recap-stat-lbl">Minutes Listened</div><div class="recap-stat-val">${escapeHtml(minutes)}</div></div>
           <div><div class="recap-stat-lbl">Top Genre</div><div class="recap-stat-val">${escapeHtml(topGenre)}</div></div>
         </div>
-        <div class="recap-foot"><span>●</span><span>${escapeHtml(year)} WRAPPED ARCHIVE</span></div>
+        <div class="recap-foot"><span>${escapeHtml(year)} WRAPPED ARCHIVE</span></div>
       </div>
     </div>
   `;
@@ -96,10 +116,10 @@ function loadImageSafe(src) {
 
 function drawSwirlBanner(ctx, W, h, compact = false) {
   const grad = ctx.createLinearGradient(0, 0, W, h);
-  grad.addColorStop(0, "#ff6fa8");
+  grad.addColorStop(0, "#ff5ace");
   grad.addColorStop(0.35, "#8f9cf0");
   grad.addColorStop(0.7, "#6ee7b7");
-  grad.addColorStop(1, "#6b3fa0");
+  grad.addColorStop(1, "#863fa0");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, W, h);
 
@@ -110,120 +130,136 @@ function drawSwirlBanner(ctx, W, h, compact = false) {
   ctx.fillRect(0, 0, W, h);
 }
 
+function truncateText(ctx, text, maxWidth) {
+  const str = String(text || "");
+  if (ctx.measureText(str).width <= maxWidth) return str;
+  const ellipsis = "…";
+  let trimmed = str;
+  while (trimmed.length > 0 && ctx.measureText(trimmed + ellipsis).width > maxWidth) {
+    trimmed = trimmed.slice(0, -1);
+  }
+  return trimmed + ellipsis;
+}
+
 async function downloadSharePng(data, mode) {
   const exportStatus = document.getElementById("exportStatus");
   const W = 1080;
-  const H = 1350;
+  const H = 1920;
   const canvas = document.createElement("canvas");
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext("2d");
   const year = data.year || "2027";
 
+  if (document.fonts && document.fonts.ready) {
+    await document.fonts.ready;
+  }
+
   ctx.fillStyle = "#181113";
   ctx.fillRect(0, 0, W, H);
 
   if (mode === "genres") {
-    drawSwirlBanner(ctx, W, 260, true);
-    ctx.fillStyle = "#f48fb1";
-    ctx.font = "italic 800 64px sans-serif";
+    drawSwirlBanner(ctx, W, 340, true);
+    ctx.fillStyle = "#ff81f2";
+    ctx.font = `italic 800 84px ${DECK_FONT}`;
     ctx.textAlign = "center";
-    ctx.fillText("My Top Genres", W / 2, 345);
+    ctx.fillText("My Top Genres", W / 2, 455);
     ctx.textAlign = "left";
 
     const genres = getGenresList(data);
-    const startY = 435;
-    const step = 148;
+    const startY = 585;
+    const step = 215;
     ctx.strokeStyle = "rgba(253, 246, 240, 0.28)";
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 4;
 
     genres.forEach((g, i) => {
       const y = startY + i * step;
       ctx.beginPath();
-      ctx.moveTo(96, y - 62);
-      ctx.lineTo(W - 96, y - 62);
+      ctx.moveTo(84, y - 82);
+      ctx.lineTo(W - 84, y - 82);
       ctx.stroke();
 
-      ctx.fillStyle = "#c5cdfa";
-      ctx.font = "700 34px sans-serif";
-      ctx.fillText(String(i + 1), 108, y + 12);
+      ctx.fillStyle = "#8f9cf0";
+      ctx.font = `700 46px ${DECK_FONT}`;
+      ctx.fillText(String(i + 1), 104, y + 18);
 
-      ctx.fillStyle = "#fdf6f0";
-      ctx.font = "italic 800 58px sans-serif";
-      ctx.fillText(g, 176, y + 16);
+      ctx.fillStyle = "#f8ffa4";
+      ctx.font = `italic 800 76px ${DECK_FONT}`;
+      ctx.fillText(truncateText(ctx, g, W - 260), 186, y + 22);
     });
     ctx.beginPath();
-    ctx.moveTo(96, startY + genres.length * step - 62);
-    ctx.lineTo(W - 96, startY + genres.length * step - 62);
+    ctx.moveTo(84, startY + genres.length * step - 82);
+    ctx.lineTo(W - 84, startY + genres.length * step - 82);
     ctx.stroke();
   } else {
-    drawSwirlBanner(ctx, W, 780, false);
+    drawSwirlBanner(ctx, W, 820, false);
     const artists = (data.top_artists || []).slice(0, 5);
     const tracks = (data.top_tracks || []).slice(0, 5);
     const heroImg = await loadImageSafe(artists[0]?.art);
 
-    const box = 560;
+    const box = 600;
     const bx = (W - box) / 2;
-    const by = 92;
+    const by = 120;
     if (heroImg) {
       ctx.save();
-      drawRoundedRect(ctx, bx, by, box, box, 16);
+      drawRoundedRect(ctx, bx, by, box, box, 18);
       ctx.clip();
       ctx.drawImage(heroImg, bx, by, box, box);
       ctx.restore();
     }
 
-    const fade = ctx.createLinearGradient(0, 540, 0, 820);
+    const fade = ctx.createLinearGradient(0, 620, 0, 820);
     fade.addColorStop(0, "rgba(24,17,19,0)");
     fade.addColorStop(1, "#181113");
     ctx.fillStyle = fade;
-    ctx.fillRect(0, 540, W, 280);
+    ctx.fillRect(0, 620, W, 200);
 
     const colX = [84, 576];
-    ctx.font = "700 30px sans-serif";
-    ctx.fillStyle = "#f48fb1";
-    ctx.fillText("Top Artists", colX[0], 770);
-    ctx.fillText("Top Songs", colX[1], 770);
+    const colMaxW = 365;
+    ctx.font = `700 40px ${DECK_FONT}`;
+    ctx.fillStyle = "#8f9cf0";
+    ctx.fillText("Top Artists", colX[0], 940);
+    ctx.fillText("Top Songs", colX[1], 940);
 
     for (let i = 0; i < 5; i++) {
-      const y = 828 + i * 54;
+      const y = 1016 + i * 82;
       if (artists[i]) {
-        ctx.fillStyle = "#c5cdfa";
-        ctx.font = "700 30px sans-serif";
+        ctx.fillStyle = "#8f9cf0";
+        ctx.font = `800 42px ${DECK_FONT}`;
         ctx.fillText(String(i + 1), colX[0], y);
-        ctx.fillStyle = "#fdf6f0";
-        ctx.fillText(artists[i].artist.slice(0, 22), colX[0] + 42, y);
+        ctx.fillStyle = "#ff81f2";
+        ctx.font = `700 42px ${DECK_FONT}`;
+        ctx.fillText(truncateText(ctx, artists[i].artist, colMaxW), colX[0] + 58, y);
       }
       if (tracks[i]) {
-        ctx.fillStyle = "#c5cdfa";
-        ctx.font = "700 30px sans-serif";
+        ctx.fillStyle = "#8f9cf0";
+        ctx.font = `800 42px ${DECK_FONT}`;
         ctx.fillText(String(i + 1), colX[1], y);
-        ctx.fillStyle = "#fdf6f0";
-        ctx.fillText(tracks[i].track.slice(0, 22), colX[1] + 42, y);
+        ctx.fillStyle = "#ff81f2";
+        ctx.font = `700 42px ${DECK_FONT}`;
+        ctx.fillText(truncateText(ctx, tracks[i].track, colMaxW), colX[1] + 58, y);
       }
     }
 
     const genres = getGenresList(data);
-    ctx.fillStyle = "#c5cdfa";
-    ctx.font = "600 28px sans-serif";
-    ctx.fillText("Minutes Listened", 84, 1140);
-    ctx.fillText("Top Genre", 576, 1140);
+    ctx.fillStyle = "#8f9cf0";
+    ctx.font = `600 36px ${DECK_FONT}`;
+    ctx.fillText("Minutes Listened", 84, 1560);
+    ctx.fillText("Top Genre", 576, 1560);
 
-    ctx.fillStyle = "#fdf6f0";
-    ctx.font = "800 54px sans-serif";
-    ctx.fillText(getMinutesLabel(data), 84, 1205);
-    ctx.fillText((data.top_genre || genres[0] || "Pop").slice(0, 16), 576, 1205);
+    ctx.fillStyle = "#ff81f2";
+    ctx.font = `800 76px ${DECK_FONT}`;
+    ctx.fillText(getMinutesLabel(data), 84, 1650);
+    ctx.fillText(truncateText(ctx, data.top_genre || genres[0] || "Pop", 420), 576, 1650);
+
+    drawSparkle(ctx, 108, 865, 16, "rgba(244, 143, 177, 0.55)");
+    drawSparkle(ctx, W - 108, 865, 14, "rgba(197, 205, 250, 0.55)");
   }
 
-  ctx.fillStyle = "#f48fb1";
-  ctx.beginPath();
-  ctx.arc(114, H - 76, 26, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = "#fdf6f0";
-  ctx.font = "800 28px sans-serif";
+  ctx.fillStyle = "#c5cdfa";
+  ctx.font = `600 32px ${DECK_FONT}`;
   ctx.textAlign = "right";
-  ctx.fillText(`${String(year).toUpperCase()} WRAPPED ARCHIVE`, W - 84, H - 66);
+  ctx.fillText(`${String(year).toUpperCase()} WRAPPED ARCHIVE`, W - 84, H - 96);
   ctx.textAlign = "left";
 
   const filename = `wrapped_${year}_${mode}.png`;
