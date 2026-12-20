@@ -68,7 +68,9 @@ def load_year_scrobbles(
     start = pd.Timestamp(f"{year}-01-01 00:00:00", tz=tz)
     end = pd.Timestamp(f"{year + 1}-01-01 00:00:00", tz=tz)
     df_year = df[(df["played_at"] >= start) & (df["played_at"] < end)].copy()
-    df_year["month"] = df_year["played_at"].dt.to_period("M")
+    df_year["local_date"] = df_year["played_at"].dt.date
+    df_year["hour"] = df_year["played_at"].dt.hour
+    df_year["month"] = df_year["played_at"].dt.tz_localize(None).dt.to_period("M")
     return df_year
 
 
@@ -83,6 +85,125 @@ def top_records(df: pd.DataFrame, cols: list[str], n: int) -> list[dict]:
         .head(n)
     )
     return counts.to_dict(orient="records")
+
+
+def compute_longest_streak(df_year: pd.DataFrame) -> dict:
+    if df_year.empty:
+        return {"days": 0, "start": None, "end": None}
+
+    unique_days = sorted(df_year["local_date"].unique())
+    best_len = 1
+    best_start = unique_days[0]
+    best_end = unique_days[0]
+
+    cur_len = 1
+    cur_start = unique_days[0]
+    prev = unique_days[0]
+
+    for day in unique_days[1:]:
+        if (day - prev).days == 1:
+            cur_len += 1
+        else:
+            cur_len = 1
+            cur_start = day
+        if cur_len > best_len or (cur_len == best_len and day > best_end):
+            best_len = cur_len
+            best_start = cur_start
+            best_end = day
+        prev = day
+
+    return {
+        "days": int(best_len),
+        "start": best_start.isoformat(),
+        "end": best_end.isoformat(),
+    }
+
+
+def compute_biggest_day(df_year: pd.DataFrame) -> dict | None:
+    if df_year.empty:
+        return None
+
+    day_counts = (
+        df_year.groupby("local_date")
+        .size()
+        .reset_index(name="plays")
+        .sort_values(["plays", "local_date"], ascending=[False, False])
+    )
+    top_row = day_counts.iloc[0]
+    day_val = top_row["local_date"]
+
+    day_artists = (
+        df_year[df_year["local_date"] == day_val]
+        .groupby("artist")
+        .size()
+        .reset_index(name="plays")
+        .sort_values(["plays", "artist"], ascending=[False, True])
+    )
+    top_artist_row = day_artists.iloc[0]
+
+    return {
+        "date": day_val.isoformat(),
+        "plays": int(top_row["plays"]),
+        "top_artist": str(top_artist_row["artist"]),
+    }
+
+
+def compute_hourly_metrics(df_year: pd.DataFrame) -> tuple[dict | None, list[dict]]:
+    hours = list(range(24))
+    if df_year.empty:
+        return None, [{"hour": h, "label": f"{h:02d}:00", "plays": 0} for h in hours]
+
+    counts = (
+        df_year.groupby("hour")
+        .size()
+        .reindex(hours, fill_value=0)
+    )
+    hourly_counts = [
+        {"hour": int(h), "label": f"{h:02d}:00", "plays": int(counts.loc[h])}
+        for h in hours
+    ]
+    peak_h = max(hours, key=lambda h: (int(counts.loc[h]), -h))
+    peak_hour = {
+        "hour": int(peak_h),
+        "label": f"{peak_h:02d}:00",
+        "plays": int(counts.loc[peak_h]),
+    }
+    return peak_hour, hourly_counts
+
+
+def compute_monthly_top_artists(df_year: pd.DataFrame, year: int) -> list[dict]:
+    months = pd.period_range(f"{year}-01", f"{year}-12", freq="M")
+    results = []
+    for period in months:
+        m_str = str(period)
+        sub = df_year[df_year["month"] == period] if not df_year.empty else df_year
+        if sub.empty:
+            results.append(
+                {
+                    "month": m_str,
+                    "artist": None,
+                    "plays": 0,
+                    "total_plays": 0,
+                }
+            )
+            continue
+
+        ranked = (
+            sub.groupby("artist")
+            .size()
+            .reset_index(name="plays")
+            .sort_values(["plays", "artist"], ascending=[False, True])
+        )
+        winner = ranked.iloc[0]
+        results.append(
+            {
+                "month": m_str,
+                "artist": str(winner["artist"]),
+                "plays": int(winner["plays"]),
+                "total_plays": int(len(sub)),
+            }
+        )
+    return results
 
 
 def print_top_table(records: list[dict], cols: list[str], title: str, year: int) -> None:
@@ -111,6 +232,8 @@ def build_summary(df_year: pd.DataFrame, year: int, tz: str, top_n: int) -> dict
         unique_tracks = int(df_year.groupby(["artist", "track"]).ngroups)
         unique_albums = int(df_year.groupby(["artist", "album"]).ngroups)
 
+    peak_hour, hourly_counts = compute_hourly_metrics(df_year)
+
     return {
         "year": year,
         "timezone": tz,
@@ -118,6 +241,10 @@ def build_summary(df_year: pd.DataFrame, year: int, tz: str, top_n: int) -> dict
         "unique_artists": unique_artists,
         "unique_tracks": unique_tracks,
         "unique_albums": unique_albums,
+        "longest_streak": compute_longest_streak(df_year),
+        "biggest_day": compute_biggest_day(df_year),
+        "peak_hour": peak_hour,
+        "hourly_counts": hourly_counts,
         "top_artists": top_records(df_year, ["artist"], top_n),
         "top_tracks": top_records(df_year, ["artist", "track"], top_n),
         "top_albums": top_records(df_year, ["artist", "album"], top_n),
@@ -125,6 +252,7 @@ def build_summary(df_year: pd.DataFrame, year: int, tz: str, top_n: int) -> dict
             {"month": str(period), "plays": int(plays)}
             for period, plays in monthly_series.items()
         ],
+        "monthly_top_artists": compute_monthly_top_artists(df_year, year),
     }
 
 
@@ -140,6 +268,21 @@ def main() -> None:
         )
 
     summary = build_summary(df_year, args.year, args.tz, args.top)
+
+    streak = summary["longest_streak"]
+    print(f"Longest streak: {streak['days']} day(s) ({streak['start']} -> {streak['end']})")
+
+    biggest = summary["biggest_day"]
+    if biggest:
+        print(
+            f"Biggest day: {biggest['date']} ({biggest['plays']} plays, "
+            f"top artist: {biggest['top_artist']})"
+        )
+
+    peak = summary["peak_hour"]
+    if peak:
+        print(f"Peak hour: {peak['label']} ({peak['plays']} plays)")
+
     print_top_table(summary["top_artists"], ["artist"], f"Top {args.top} Artists", args.year)
     print_top_table(
         summary["top_tracks"], ["artist", "track"], f"Top {args.top} Tracks", args.year
@@ -154,6 +297,16 @@ def main() -> None:
         .set_index("month")["plays"]
         .to_string()
     )
+
+    print(f"\n=== Monthly #1 Artists ({args.year}) ===")
+    active_months = [m for m in summary["monthly_top_artists"] if m["artist"]]
+    if active_months:
+        print(
+            pd.DataFrame(active_months)[["month", "artist", "plays", "total_plays"]]
+            .to_string(index=False)
+        )
+    else:
+        print("No monthly #1 artists yet.")
 
     out_path = Path(args.json_out or f"summary_{args.year}.json")
     out_path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")

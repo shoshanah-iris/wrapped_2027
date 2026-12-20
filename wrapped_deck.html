@@ -44,7 +44,6 @@
       position: relative;
     }
 
-    /* Top progress bar */
     .progress-bar {
       display: flex;
       gap: 6px;
@@ -72,7 +71,6 @@
       width: 100%;
     }
 
-    /* Slide card */
     .card {
       background: var(--glass);
       backdrop-filter: blur(18px);
@@ -80,7 +78,7 @@
       border: 1px solid var(--glass-border);
       border-radius: 28px;
       padding: 40px 36px;
-      min-height: 490px;
+      min-height: 510px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -141,41 +139,52 @@
     .subtitle {
       font-size: 1rem;
       color: rgba(253, 246, 240, 0.78);
-      margin-bottom: 26px;
+      margin-bottom: 22px;
       line-height: 1.45;
     }
 
-    /* Hero stats grid */
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
       gap: 14px;
-      margin-top: 22px;
+      margin-top: 18px;
+    }
+
+    .habits-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
     }
 
     .stat-box {
       background: rgba(107, 63, 160, 0.28);
       border: 1px solid rgba(143, 156, 240, 0.3);
       border-radius: 18px;
-      padding: 18px 16px;
+      padding: 16px;
     }
 
     .stat-value {
-      font-size: 2rem;
+      font-size: 1.8rem;
       font-weight: 800;
       color: var(--pink);
-      line-height: 1.1;
+      line-height: 1.15;
     }
 
     .stat-label {
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       color: var(--periwinkle-soft);
       margin-top: 6px;
       text-transform: uppercase;
       letter-spacing: 0.06em;
     }
 
-    /* Ranked lists */
+    .stat-sub {
+      font-size: 0.82rem;
+      color: rgba(253, 246, 240, 0.78);
+      margin-top: 4px;
+    }
+
     .rank-list {
       display: flex;
       flex-direction: column;
@@ -240,13 +249,69 @@
       white-space: nowrap;
     }
 
+    /* 24-hour clock chart */
+    .hour-chart-wrap {
+      background: rgba(43, 29, 26, 0.42);
+      border: 1px solid rgba(197, 205, 250, 0.16);
+      border-radius: 18px;
+      padding: 14px 12px 10px;
+    }
+
+    .chart-caption {
+      font-size: 0.78rem;
+      color: var(--periwinkle-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+
+    .hour-chart {
+      display: grid;
+      grid-template-columns: repeat(24, 1fr);
+      gap: 3px;
+      align-items: end;
+      height: 115px;
+    }
+
+    .hour-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+      gap: 4px;
+    }
+
+    .hour-bar {
+      width: 100%;
+      min-height: 3px;
+      border-radius: 4px 4px 2px 2px;
+      background: linear-gradient(180deg, var(--pink) 0%, var(--periwinkle) 65%, var(--purple-mid) 100%);
+    }
+
+    .hour-bar.zero {
+      background: rgba(197, 205, 250, 0.14);
+    }
+
+    .hour-bar.peak {
+      background: linear-gradient(180deg, var(--pink-bright) 0%, var(--pink) 60%, var(--periwinkle) 100%);
+      box-shadow: 0 0 10px rgba(255, 111, 168, 0.45);
+    }
+
+    .hour-lbl {
+      font-size: 0.62rem;
+      color: var(--periwinkle-soft);
+      height: 12px;
+    }
+
     /* Monthly bar chart */
     .month-chart {
       display: grid;
       grid-template-columns: repeat(12, 1fr);
       gap: 8px;
       align-items: end;
-      height: 230px;
+      height: 220px;
       padding: 18px 10px 8px;
       background: rgba(43, 29, 26, 0.42);
       border: 1px solid rgba(197, 205, 250, 0.16);
@@ -288,12 +353,11 @@
       font-weight: 600;
     }
 
-    /* Controls & loader */
     .controls {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-top: 26px;
+      margin-top: 24px;
       padding-top: 16px;
       border-top: 1px solid rgba(197, 205, 250, 0.16);
       gap: 12px;
@@ -344,8 +408,9 @@
     }
 
     @media (max-width: 600px) {
-      .card { padding: 28px 20px; min-height: 440px; }
+      .card { padding: 28px 20px; min-height: 460px; }
       .month-chart { gap: 4px; height: 190px; }
+      .hour-chart { gap: 2px; height: 95px; }
     }
   </style>
 </head>
@@ -390,7 +455,19 @@
           <div class="rank-list" id="albumsList"></div>
         </section>
 
-        <!-- Slide 5: Monthly Trend -->
+        <!-- Slide 5: Listening Habits -->
+        <section class="slide" data-title="Listening Habits">
+          <div class="eyebrow">Rhythm &amp; Routine</div>
+          <h2>Listening Habits</h2>
+          <p class="subtitle">Your streaks, biggest listening day, and when you hit play.</p>
+          <div class="habits-grid" id="habitsGrid"></div>
+          <div class="hour-chart-wrap">
+            <div class="chart-caption">Plays by Hour of Day (Local Time)</div>
+            <div class="hour-chart" id="hourChart"></div>
+          </div>
+        </section>
+
+        <!-- Slide 6: Monthly Trend -->
         <section class="slide" data-title="Monthly Trend">
           <div class="eyebrow">Seasons of Sound</div>
           <h2>Month by Month</h2>
@@ -403,7 +480,7 @@
         <div class="nav-group">
           <button id="prevBtn" aria-label="Previous slide">← Prev</button>
           <button id="nextBtn" aria-label="Next slide">Next →</button>
-          <span class="slide-counter" id="slideCounter">1 / 5</span>
+          <span class="slide-counter" id="slideCounter">1 / 6</span>
         </div>
         <label class="file-btn" for="fileInput">Load JSON</label>
         <input id="fileInput" type="file" accept=".json,application/json" />
@@ -421,7 +498,6 @@
     const loadStatus = document.getElementById("loadStatus");
     let current = 0;
 
-    // Build progress segments
     slides.forEach((_, idx) => {
       const seg = document.createElement("div");
       seg.className = "progress-segment";
@@ -489,6 +565,60 @@
       }).join("");
     }
 
+    function renderHabits(data) {
+      const streak = data.longest_streak || { days: 0, start: null, end: null };
+      const biggest = data.biggest_day || null;
+      const peak = data.peak_hour || null;
+
+      const streakRange = streak.start && streak.end
+        ? (streak.start === streak.end ? streak.start : `${streak.start} → ${streak.end}`)
+        : "No streak yet";
+
+      const biggestVal = biggest ? `${biggest.plays} ${biggest.plays === 1 ? "play" : "plays"}` : "—";
+      const biggestSub = biggest ? `${biggest.date} • Top: ${biggest.top_artist}` : "No data yet";
+
+      const peakVal = peak ? peak.label : "—";
+      const peakSub = peak ? `${peak.plays} ${peak.plays === 1 ? "play" : "plays"} at this hour` : "No data yet";
+
+      document.getElementById("habitsGrid").innerHTML = `
+        <div class="stat-box">
+          <div class="stat-value">${streak.days} ${streak.days === 1 ? "day" : "days"}</div>
+          <div class="stat-label">Longest Streak</div>
+          <div class="stat-sub">${escapeHtml(streakRange)}</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value">${escapeHtml(biggestVal)}</div>
+          <div class="stat-label">Biggest Day</div>
+          <div class="stat-sub">${escapeHtml(biggestSub)}</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value">${escapeHtml(peakVal)}</div>
+          <div class="stat-label">Peak Hour</div>
+          <div class="stat-sub">${escapeHtml(peakSub)}</div>
+        </div>
+      `;
+
+      const hours = data.hourly_counts || Array.from({ length: 24 }, (_, h) => ({
+        hour: h,
+        label: `${String(h).padStart(2, "0")}:00`,
+        plays: 0,
+      }));
+      const maxH = Math.max(...hours.map(h => h.plays), 1);
+      const peakHourNum = peak ? peak.hour : -1;
+
+      document.getElementById("hourChart").innerHTML = hours.map((h) => {
+        const heightPct = h.plays === 0 ? 4 : Math.max(12, Math.round((h.plays / maxH) * 92));
+        const showLabel = h.hour % 6 === 0 ? String(h.hour).padStart(2, "0") : "";
+        const barClass = h.plays === 0 ? "zero" : (h.hour === peakHourNum ? "peak" : "");
+        return `
+          <div class="hour-col" title="${h.label}: ${h.plays} ${h.plays === 1 ? "play" : "plays"}">
+            <div class="hour-bar ${barClass}" style="height:${heightPct}%"></div>
+            <div class="hour-lbl">${showLabel}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
     function renderSummary(data) {
       const year = data.year || "Your";
       document.title = `${year} Wrapped`;
@@ -512,6 +642,7 @@
       renderRanked("artistsList", data.top_artists, i => i.artist, null);
       renderRanked("tracksList", data.top_tracks, i => i.track, i => i.artist);
       renderRanked("albumsList", data.top_albums, i => i.album, i => i.artist);
+      renderHabits(data);
 
       const months = data.monthly_counts || [];
       const maxM = Math.max(...months.map(m => m.plays), 1);
@@ -537,7 +668,6 @@
       loadStatus.textContent = "";
     }
 
-    // Attempt auto-load from ./summary.json
     fetch("./summary.json")
       .then(res => {
         if (!res.ok) throw new Error("HTTP " + res.status);
@@ -548,7 +678,6 @@
         loadStatus.textContent = "Could not auto-fetch summary.json. Serve this folder with Python or click Load JSON.";
       });
 
-    // Manual file picker fallback
     document.getElementById("fileInput").addEventListener("change", (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
