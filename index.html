@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wrapped Slide Deck</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="deck-shell">
+    <div class="progress-bar" id="progressBar"></div>
+
+    <div class="card">
+      <div id="slidesContainer">
+        <!-- Slide 1: Cover & Overview -->
+        <section class="slide active" data-title="Overview">
+          <div class="eyebrow" id="coverEyebrow">Listening Wrapped</div>
+          <h1 id="coverTitle">Your Year in Music</h1>
+          <p class="subtitle" id="coverSubtitle">
+            Loading <code>summary.json</code>… If opened directly as a file, click <strong>Load JSON</strong> below.
+          </p>
+          <div class="stats-grid" id="overviewStats"></div>
+          <p class="status-note" id="loadStatus"></p>
+        </section>
+
+        <!-- Slide 2: Top Artists -->
+        <section class="slide" data-title="Top Artists">
+          <div class="eyebrow">Leaderboard</div>
+          <h2>Top Artists</h2>
+          <p class="subtitle">The voices that kept showing up in your queue.</p>
+          <div class="rank-list" id="artistsList"></div>
+        </section>
+
+        <!-- Slide 3: Top Tracks -->
+        <section class="slide" data-title="Top Tracks">
+          <div class="eyebrow">On Repeat</div>
+          <h2>Top Tracks</h2>
+          <p class="subtitle">The songs you replayed the most this year.</p>
+          <div class="rank-list" id="tracksList"></div>
+        </section>
+
+        <!-- Slide 4: Top Albums -->
+        <section class="slide" data-title="Top Albums">
+          <div class="eyebrow">Deep Cuts</div>
+          <h2>Top Albums</h2>
+          <p class="subtitle">Your most-visited releases from start to finish.</p>
+          <div class="rank-list" id="albumsList"></div>
+        </section>
+
+        <!-- Slide 5: Listening Habits -->
+        <section class="slide" data-title="Listening Habits">
+          <div class="eyebrow">Rhythm &amp; Routine</div>
+          <h2>Listening Habits</h2>
+          <p class="subtitle">Your streaks, biggest listening day, and when you hit play.</p>
+          <div class="habits-grid" id="habitsGrid"></div>
+          <div class="hour-chart-wrap">
+            <div class="chart-caption">Plays by Hour of Day (Local Time)</div>
+            <div class="hour-chart" id="hourChart"></div>
+          </div>
+        </section>
+
+        <!-- Slide 6: Monthly Trend -->
+        <section class="slide" data-title="Monthly Trend">
+          <div class="eyebrow">Seasons of Sound</div>
+          <h2>Month by Month</h2>
+          <p class="subtitle" id="peakMonthSubtitle">How your listening shifted across the calendar.</p>
+          <div class="month-chart" id="monthChart"></div>
+        </section>
+
+        <!-- Slide 7: Share Card -->
+        <section class="slide" data-title="Share Card">
+          <div class="share-mode-bar" role="group" aria-label="Share card style">
+            <button type="button" class="mode-btn active" data-mode="recap">Recap Card</button>
+            <button type="button" class="mode-btn" data-mode="genres">My Top Genres</button>
+          </div>
+          <div class="share-layout">
+            <div class="share-preview" id="sharePreview"></div>
+            <div class="share-actions">
+              <button class="download-btn" id="downloadPngBtn" type="button">Download PNG</button>
+              <p class="share-note">
+                Exports a crisp <strong>1080×1350</strong> PNG using HTML5 Canvas—with your #1 artist photo on the Recap Card or ruled rows on My Top Genres.
+              </p>
+              <p class="status-note" id="exportStatus"></p>
+            </div>
+          </div>
+        </section>
+      </div> <!-- fixed closing tag -->
+
+      <div class="controls">
+        <div class="nav-group">
+          <button id="prevBtn" aria-label="Previous slide">← Prev</button>
+          <button id="nextBtn" aria-label="Next slide">Next →</button>
+          <span class="slide-counter" id="slideCounter">1 / 7</span>
+        </div>
+        <label class="file-btn" for="fileInput">Load JSON</label>
+        <input id="fileInput" type="file" accept=".json,application/json" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Load in order so helpers are available -->
+  <script src="js/render.js"></script>
+  <script src="js/share.js"></script>
+  <script src="js/deck.js"></script>
+</body>
+</html>

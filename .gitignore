@@ -9,3 +9,5 @@ summary*.json
 sync.log
 logrotate.state
 *.bak
+art_cache/
+*.zip
