@@ -111,6 +111,126 @@ function renderHabits(data) {
   }).join("");
 }
 
+const DEFAULT_HEATMAP_READOUT =
+  "Hover or focus on a square to inspect your listening patterns.";
+
+function setHeatmapReadout(message) {
+  const el = document.getElementById("heatmapReadout");
+  if (el) el.textContent = message;
+}
+
+function bindHeatmapReadout(container) {
+  if (!container || container.dataset.readoutBound === "1") return;
+  container.dataset.readoutBound = "1";
+
+  container.addEventListener("pointerover", (e) => {
+    const cell = e.target.closest(".hm-cell");
+    if (!cell) return;
+    setHeatmapReadout(cell.dataset.readout || DEFAULT_HEATMAP_READOUT);
+  });
+
+  container.addEventListener("focusin", (e) => {
+    const cell = e.target.closest(".hm-cell");
+    if (!cell) return;
+    setHeatmapReadout(cell.dataset.readout || DEFAULT_HEATMAP_READOUT);
+  });
+
+  container.addEventListener("pointerleave", () => setHeatmapReadout(DEFAULT_HEATMAP_READOUT));
+  container.addEventListener("focusout", (e) => {
+    if (!container.contains(e.relatedTarget)) {
+      setHeatmapReadout(DEFAULT_HEATMAP_READOUT);
+    }
+  });
+}
+
+function intensityLevel(plays, maxPlays) {
+  if (!plays || plays <= 0 || !maxPlays || maxPlays <= 0) return 0;
+  const ratio = plays / maxPlays;
+  if (ratio <= 0.25) return 1;
+  if (ratio <= 0.5) return 2;
+  if (ratio <= 0.8) return 3;
+  return 4;
+}
+
+function renderCalendarHeatmap(data) {
+  const container = document.getElementById("calendarHeatmap");
+  if (!container) return;
+
+  const hm = data.calendar_heatmap;
+  if (!data.total_scrobbles || !hm || !Array.isArray(hm.days) || !hm.days.length) {
+    container.innerHTML = `<div class="empty-state">No calendar heatmap data in this summary.</div>`;
+    return;
+  }
+
+  const maxPlays = hm.max_plays || Math.max(...hm.days.map(d => d.plays || 0), 0);
+
+  container.innerHTML = hm.days.map((d) => {
+    const plays = d.plays ?? 0;
+    const level = intensityLevel(plays, maxPlays);
+    const artistPart = d.top_artist ? ` · top: ${d.top_artist}` : "";
+    const readout = `${d.date}: ${plays} ${plays === 1 ? "play" : "plays"}${artistPart}`;
+
+    return `
+      <button
+        type="button"
+        class="hm-cell"
+        tabindex="0"
+        data-level="${level}"
+        data-date="${escapeHtml(d.date || "")}"
+        data-plays="${plays}"
+        data-readout="${escapeHtml(readout)}"
+        aria-label="${escapeHtml(readout)}"
+      ></button>
+    `;
+  }).join("");
+
+  bindHeatmapReadout(container);
+}
+
+function renderDowHourHeatmap(data) {
+  const container = document.getElementById("dowHourHeatmap");
+  if (!container) return;
+
+  const hm = data.dow_hour_heatmap;
+  if (!data.total_scrobbles || !hm || !Array.isArray(hm.matrix) || !hm.matrix.length) {
+    container.innerHTML = `<div class="empty-state">No day × hour heatmap data in this summary.</div>`;
+    return;
+  }
+
+  const labels = hm.dow_labels || ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const maxPlays = hm.max_plays || Math.max(...hm.matrix.flat(), 0);
+  const rows = [];
+
+  hm.matrix.forEach((hours, dowIdx) => {
+    const dayLabel = labels[dowIdx] || `Day ${dowIdx}`;
+    rows.push(`<div class="dow-label">${escapeHtml(dayLabel)}</div>`);
+
+    (hours || []).forEach((plays, hourIdx) => {
+      const count = plays ?? 0;
+      const level = intensityLevel(count, maxPlays);
+      const readout = `${dayLabel} ${String(hourIdx).padStart(2, "0")}:00 — ${count} ${count === 1 ? "play" : "plays"}`;
+
+      rows.push(`
+        <button
+          type="button"
+          class="hm-cell"
+          tabindex="0"
+          data-level="${level}"
+          data-dow="${dowIdx}"
+          data-hour="${hourIdx}"
+          data-plays="${count}"
+          data-readout="${escapeHtml(readout)}"
+          aria-label="${escapeHtml(readout)}"
+        ></button>
+      `);
+    });
+  });
+
+  container.innerHTML = rows.join("");
+  bindHeatmapReadout(container);
+}
+
+
 function renderSummary(data) {
   window.latestSummary = data;
   const year = data.year || "Your";
@@ -157,6 +277,10 @@ document.getElementById("monthChart").innerHTML = months.map((m, i) => {
       </div>
     `;
   }).join("");
+
+  setHeatmapReadout(DEFAULT_HEATMAP_READOUT);
+  renderCalendarHeatmap(data);
+  renderDowHourHeatmap(data);
 
   renderTop100(data);
   renderSharePreview(data);

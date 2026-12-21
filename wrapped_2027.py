@@ -213,6 +213,64 @@ def print_top_table(records: list[dict], cols: list[str], title: str, year: int)
         return
     print(pd.DataFrame(records)[cols + ["plays"]].to_string(index=False))
 
+def build_calendar_heatmap(df_year: pd.DataFrame, year: int):
+    # check if empty & build calendar index for the year
+    if df_year.empty:
+        return { "year" : year, "max_plays" : 0, "days" : []}
+    calendar_index = pd.date_range(f"{year}-01-01", f"{year}-12-31", freq="D")
+
+    # count plays per day
+    day_counts = (
+        df_year.groupby("local_date")
+        .size()
+        .reindex(calendar_index.date, fill_value = 0)
+    )
+    # find top artist per day
+    top_artist_df = (
+        df_year.groupby(["local_date", "artist"])
+        .size()
+        .reset_index(name="plays")
+        .sort_values("plays", ascending=False)
+        .drop_duplicates(subset="local_date", keep="first")
+    )
+    top_artist_per_day = dict(zip(top_artist_df["local_date"], top_artist_df["artist"]))
+
+    # build the output list
+    days = []
+    for date, plays in day_counts.items():
+        days.append({
+            "date" : str(date),
+            "plays" : int(plays),
+            "top_artist" : top_artist_per_day.get(date, None)
+        })
+    return { "year" : year, "max_plays" : int(day_counts.max()), "days" : days}
+
+def build_dow_hour_heatmap(df_year: pd.DataFrame):
+    dow_labels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+    if df_year.empty:
+        return {
+            "dow_labels": dow_labels,
+            "max_plays": 0,
+            "matrix": [[0 for _ in range(24)] for _ in range(7)],
+        }
+
+    dow = df_year["played_at"].dt.dayofweek
+
+    table = (
+        df_year.groupby([dow, "hour"])
+        .size()
+        .unstack(fill_value=0)
+        .reindex(index=range(7), columns=range(24), fill_value=0)
+    )
+
+    matrix = table.astype(int).values.tolist()
+    max_plays = int(table.values.max())
+
+    return {
+        "dow_labels": dow_labels,
+        "max_plays": max_plays,
+        "matrix": matrix,
+    }
 
 def build_summary(df_year: pd.DataFrame, year: int, tz: str, top_n: int) -> dict:
     all_months = pd.period_range(f"{year}-01", f"{year}-12", freq="M")
@@ -254,6 +312,8 @@ def build_summary(df_year: pd.DataFrame, year: int, tz: str, top_n: int) -> dict
         ],
         "monthly_top_artists": compute_monthly_top_artists(df_year, year),
         "top_100_tracks": build_top_100_tracks(df_year),
+        "calendar_heatmap": build_calendar_heatmap(df_year, year),
+        "dow_hour_heatmap": build_dow_hour_heatmap(df_year),
     }
 
 def build_top_100_tracks(df_year: pd.DataFrame) -> list[dict]:

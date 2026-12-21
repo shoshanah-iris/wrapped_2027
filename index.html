@@ -24,7 +24,7 @@
           <p class="status-note" id="loadStatus"></p>
         </section>
 
-        <!-- Slide 2: Top Artists -->
+        <!-- Top Artists -->
         <section class="slide" data-title="Top Artists">
           <div class="eyebrow">Leaderboard</div>
           <h2>Top Artists</h2>
@@ -32,7 +32,7 @@
           <div class="rank-list" id="artistsList"></div>
         </section>
 
-        <!-- Slide 3: Top Tracks -->
+        <!-- Top Tracks -->
         <section class="slide" data-title="Top Tracks">
           <div class="eyebrow">On Repeat</div>
           <h2>Top Tracks</h2>
@@ -40,7 +40,7 @@
           <div class="rank-list" id="tracksList"></div>
         </section>
 
-        <!-- Slide 4: Top Albums -->
+        <!-- Top Albums -->
         <section class="slide" data-title="Top Albums">
           <div class="eyebrow">Deep Cuts</div>
           <h2>Top Albums</h2>
@@ -48,7 +48,7 @@
           <div class="rank-list" id="albumsList"></div>
         </section>
 
-        <!-- Slide 5: Listening Habits -->
+        <!-- Listening Habits -->
         <section class="slide" data-title="Listening Habits">
           <div class="eyebrow">Rhythm &amp; Routine</div>
           <h2>Listening Habits</h2>
@@ -60,7 +60,7 @@
           </div>
         </section>
 
-        <!-- Slide 6: Monthly Trend -->
+        <!-- Monthly Trend -->
         <section class="slide" data-title="Monthly Trend">
           <div class="eyebrow">Seasons of Sound</div>
           <h2>Month by Month</h2>
@@ -68,15 +68,71 @@
           <div class="month-chart" id="monthChart"></div>
         </section>
 
-        <!-- Slide 7: Top 100 Songs -->
+        <!-- Heat Maps -->
+        <section class="slide" data-title="Listening Heatmaps">
+          <div class="eyebrow">Patterns &amp; Peaks</div>
+          <h2>Listening Heatmaps</h2>
+          <p class="subtitle">How your listening patterns evolved over time.</p>
+
+          <p class="heatmap-readout" id="heatmapReadout" aria-live="polite">
+            Hover over a square to inspect your listening on that day.
+          </p>
+
+          <!-- Heatmap 1: Year Calendar -->
+          <div class="heatmap-block">
+            <div class="heatmap-header">
+              <h3 class="heatmap-title">Year in Squares</h3>
+              <div class="heatmap-legend" aria-hidden="true">
+                <span>Less</span>
+                <!-- 5 intensity level swatches: levels 0..4 -->
+                <span class="legend-swatch" data-level="0"></span>
+                <span class="legend-swatch" data-level="1"></span>
+                <span class="legend-swatch" data-level="2"></span>
+                <span class="legend-swatch" data-level="3"></span>
+                <span class="legend-swatch" data-level="4"></span>
+                <span>More</span>
+              </div>
+            </div>
+            <div
+              class="calendar-heatmap"
+              id="calendarHeatmap"
+              role="grid"
+              aria-label="Daily listening calendar heatmap"
+            ></div>
+          </div>
+
+          <!-- Heatmap 2: Day × Hour -->
+          <div class="heatmap-block">
+            <div class="heatmap-header">
+              <h3 class="heatmap-title">Day × Hour</h3>
+            </div>
+            <div class="dow-hour-wrap">
+              <div class="hour-ticks" id="heatmapHourTicks" aria-hidden="true">
+                <span>0</span>
+                <span>6</span>
+                <span>12</span>
+                <span>18</span>
+                <span>23</span>
+              </div>
+              <div
+                class="dow-hour-heatmap"
+                id="dowHourHeatmap"
+                role="grid"
+                aria-label="Day of week by hour listening heatmap"
+              ></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Top 100 Songs -->
         <section class="slide" data-title="Top 100 Songs">
           <div class="eyebrow">Playlist Archive</div>
           <h2>Top 100 Songs</h2>
-          <p class="subtitle">Your most-spun tracks ranked with a quick listening note.</p>
+          <p class="subtitle">Your most-listened-to tracks ranked with compelling metrics.</p>
           <div class="top100-scroll" id="top100List" role="region" aria-label="Top 100 Songs"></div>
         </section>
 
-        <!-- Slide 8: Share Card -->
+        <!-- Share Card -->
         <section class="slide" data-title="Share Card">
           <div class="share-mode-bar" role="group" aria-label="Share card style">
             <button type="button" class="mode-btn active" data-mode="recap">Recap Card</button>
@@ -87,7 +143,7 @@
             <div class="share-actions">
               <button class="download-btn" id="downloadPngBtn" type="button">Download PNG</button>
               <p class="share-note">
-                Exports a crisp <strong>1080×1920</strong> PNG using HTML5 Canvas—with your #1 artist photo on the Recap Card or ruled rows on My Top Genres.
+                Exports a PNG with your #1 artist photo on the Recap Card or ruled rows on My Top Genres.
               </p>
               <p class="status-note" id="exportStatus"></p>
             </div>
