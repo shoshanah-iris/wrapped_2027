@@ -111,11 +111,11 @@ function renderHabits(data) {
   }).join("");
 }
 
-const DEFAULT_HEATMAP_READOUT =
-  "Hover or focus on a square to inspect your listening patterns.";
+const DEFAULT_CALENDAR_READOUT = "Hover or focus a square to inspect that day.";
+const DEFAULT_DOW_HOUR_READOUT = "Hover or focus a cell to inspect that hour.";
 
-function setHeatmapReadout(message) {
-  const el = document.getElementById("heatmapReadout");
+function setHeatmapReadout(id, message) {
+  const el = document.getElementById(id);
   if (el) el.textContent = message;
 }
 
@@ -281,11 +281,13 @@ document.getElementById("monthChart").innerHTML = months.map((m, i) => {
     `;
   }).join("");
 
-  setHeatmapReadout(DEFAULT_HEATMAP_READOUT);
+  setHeatmapReadout("calendarReadout", DEFAULT_CALENDAR_READOUT);
+  setHeatmapReadout("dowHourReadout", DEFAULT_DOW_HOUR_READOUT);
   renderCalendarHeatmap(data);
   renderDowHourHeatmap(data);
 
   renderTop100(data);
+
   renderSharePreview(data);
   document.getElementById("loadStatus").textContent = "";
 }

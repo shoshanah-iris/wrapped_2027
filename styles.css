@@ -81,7 +81,7 @@ body {
   overflow: hidden;
 }
 
-card-wallpaper {
+.card-wallpaper {
   position: absolute;
   inset: 0;
   z-index: 0;
@@ -452,6 +452,12 @@ h2 {
 }
 
 /* Heat Maps */
+.heatmap-block {
+  --hm-base: var(--brown-deep);
+  --hm-mid: var(--periwinkle);
+  --hm-accent: var(--pink);
+}
+
 .calendar-scroll,
 .dow-hour-wrap {
   overflow-x: auto;
