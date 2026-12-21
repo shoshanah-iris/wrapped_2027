@@ -165,6 +165,31 @@ function renderCalendarHeatmap(data) {
     return;
   }
 
+  const labelsEl = document.getElementById("calendarMonthLabels");
+  if (labelsEl) {
+    const seenMonths = new Set();
+    const spans = [];
+    let lastCol = -2;
+
+    hm.days.forEach((d, idx) => {
+      if (!d.date) return;
+      const [yearStr, monthStr] = d.date.split("-");
+      const monthIdx = Number(monthStr) - 1;
+      const key = `${yearStr}-${monthStr}`;
+      if (monthIdx < 0 || monthIdx > 11 || seenMonths.has(key)) return;
+
+      seenMonths.add(key);
+      // Approximate 7-day column index (1-based for CSS grid-column)
+      const col = Math.min(53, Math.floor(idx / 7) + 1);
+      if (col - lastCol >= 2) {
+        spans.push(`<span style="grid-column:${col}">${MONTH_LABELS[monthIdx]}</span>`);
+        lastCol = col;
+      }
+    });
+
+    labelsEl.innerHTML = spans.join("");
+  }
+
   const maxPlays = hm.max_plays || Math.max(...hm.days.map(d => d.plays || 0), 0);
 
   container.innerHTML = hm.days.map((d) => {
