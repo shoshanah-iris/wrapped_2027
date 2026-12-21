@@ -119,27 +119,30 @@ function setHeatmapReadout(message) {
   if (el) el.textContent = message;
 }
 
-function bindHeatmapReadout(container) {
+function bindHeatmapReadout(container, readoutId, defaultText) {
   if (!container || container.dataset.readoutBound === "1") return;
   container.dataset.readoutBound = "1";
+
+  const setText = (msg) => {
+    const el = document.getElementById(readoutId);
+    if (el) el.textContent = msg;
+  };
 
   container.addEventListener("pointerover", (e) => {
     const cell = e.target.closest(".hm-cell");
     if (!cell) return;
-    setHeatmapReadout(cell.dataset.readout || DEFAULT_HEATMAP_READOUT);
+    setText(cell.dataset.readout || defaultText);
   });
 
   container.addEventListener("focusin", (e) => {
     const cell = e.target.closest(".hm-cell");
     if (!cell) return;
-    setHeatmapReadout(cell.dataset.readout || DEFAULT_HEATMAP_READOUT);
+    setText(cell.dataset.readout || defaultText);
   });
 
-  container.addEventListener("pointerleave", () => setHeatmapReadout(DEFAULT_HEATMAP_READOUT));
+  container.addEventListener("pointerleave", () => setText(defaultText));
   container.addEventListener("focusout", (e) => {
-    if (!container.contains(e.relatedTarget)) {
-      setHeatmapReadout(DEFAULT_HEATMAP_READOUT);
-    }
+    if (!container.contains(e.relatedTarget)) setText(defaultText);
   });
 }
 
@@ -184,7 +187,7 @@ function renderCalendarHeatmap(data) {
     `;
   }).join("");
 
-  bindHeatmapReadout(container);
+  bindHeatmapReadout(container, "calendarReadout", DEFAULT_CALENDAR_READOUT);
 }
 
 function renderDowHourHeatmap(data) {
@@ -227,7 +230,7 @@ function renderDowHourHeatmap(data) {
   });
 
   container.innerHTML = rows.join("");
-  bindHeatmapReadout(container);
+  bindHeatmapReadout(container, "dowHourReadout", DEFAULT_DOW_HOUR_READOUT);
 }
 
 

@@ -67,24 +67,20 @@
           <p class="subtitle" id="peakMonthSubtitle">How your listening shifted across the calendar.</p>
           <div class="month-chart" id="monthChart"></div>
         </section>
-
-        <!-- Heat Maps -->
-        <section class="slide" data-title="Listening Heatmaps">
+        
+        <!-- Year Heatmap -->
+        <section class="slide" data-title="Year in Squares">
           <div class="eyebrow">Patterns &amp; Peaks</div>
-          <h2>Listening Heatmaps</h2>
-          <p class="subtitle">How your listening patterns evolved over time.</p>
-
-          <p class="heatmap-readout" id="heatmapReadout" aria-live="polite">
-            Hover over a square to inspect your listening on that day.
+          <h2>Year in Squares</h2>
+          <p class="subtitle">Every day of the year in local time.</p>
+          <p class="heatmap-readout" id="calendarReadout" aria-live="polite">
+            Hover or focus a square to inspect that day.
           </p>
-
-          <!-- Heatmap 1: Year Calendar -->
           <div class="heatmap-block">
             <div class="heatmap-header">
-              <h3 class="heatmap-title">Year in Squares</h3>
+              <h3 class="heatmap-title">Daily Scrobbles</h3>
               <div class="heatmap-legend" aria-hidden="true">
                 <span>Less</span>
-                <!-- 5 intensity level swatches: levels 0..4 -->
                 <span class="legend-swatch" data-level="0"></span>
                 <span class="legend-swatch" data-level="1"></span>
                 <span class="legend-swatch" data-level="2"></span>
@@ -93,33 +89,38 @@
                 <span>More</span>
               </div>
             </div>
-            <div
-              class="calendar-heatmap"
-              id="calendarHeatmap"
-              role="grid"
-              aria-label="Daily listening calendar heatmap"
-            ></div>
+            <div class="calendar-scroll">
+              <div class="calendar-heatmap" id="calendarHeatmap" role="grid" aria-label="Daily listening calendar heatmap"></div>
+            </div>
           </div>
+        </section>
 
-          <!-- Heatmap 2: Day × Hour -->
+        <!-- Day x Hour Heatmap -->
+         <section class="slide" data-title="Day × Hour">
+          <div class="eyebrow">Rhythm Grid</div>
+          <h2>Day × Hour</h2>
+          <p class="subtitle">When you hit play across the week.</p>
+          <p class="heatmap-readout" id="dowHourReadout" aria-live="polite">
+            Hover or focus a cell to inspect that hour.
+          </p>
           <div class="heatmap-block">
             <div class="heatmap-header">
-              <h3 class="heatmap-title">Day × Hour</h3>
+              <h3 class="heatmap-title">Weekly Cadence</h3>
+              <div class="heatmap-legend" aria-hidden="true">
+                <span>Less</span>
+                <span class="legend-swatch" data-level="0"></span>
+                <span class="legend-swatch" data-level="1"></span>
+                <span class="legend-swatch" data-level="2"></span>
+                <span class="legend-swatch" data-level="3"></span>
+                <span class="legend-swatch" data-level="4"></span>
+                <span>More</span>
+              </div>
             </div>
             <div class="dow-hour-wrap">
               <div class="hour-ticks" id="heatmapHourTicks" aria-hidden="true">
-                <span>0</span>
-                <span>6</span>
-                <span>12</span>
-                <span>18</span>
-                <span>23</span>
+                <span>0</span><span>6</span><span>12</span><span>18</span><span>23</span>
               </div>
-              <div
-                class="dow-hour-heatmap"
-                id="dowHourHeatmap"
-                role="grid"
-                aria-label="Day of week by hour listening heatmap"
-              ></div>
+              <div class="dow-hour-heatmap" id="dowHourHeatmap" role="grid" aria-label="Day of week by hour listening heatmap"></div>
             </div>
           </div>
         </section>
