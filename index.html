@@ -153,17 +153,22 @@
         </section>
       </div>
 
-      <div class="controls">
-        <div class="nav-group">
-          <button id="prevBtn" aria-label="Previous slide">← Prev</button>
-          <button id="nextBtn" aria-label="Next slide">Next →</button>
-          <span class="slide-counter" id="slideCounter">1 / 10</span>
+        <div class="controls">
+          <div class="nav-group">
+            <button id="prevBtn" aria-label="Previous slide">← Prev</button>
+            <button id="nextBtn" aria-label="Next slide">Next →</button>
+            <button id="slideMenuBtn" type="button" aria-expanded="false" aria-controls="slideMenu">
+              Slides
+            </button>
+            <span class="slide-counter" id="slideCounter">1 / 10</span>
+          </div>
+          <label class="file-btn" for="fileInput">Load JSON</label>
+          <input id="fileInput" type="file" accept=".json,application/json" />
         </div>
-        <label class="file-btn" for="fileInput">Load JSON</label>
-        <input id="fileInput" type="file" accept=".json,application/json" />
-      </div>
-    </div>
-  </div>
+
+        <nav class="slide-menu" id="slideMenu" aria-label="Slide jump menu" hidden>
+          <div class="slide-menu-list" id="slideMenuList"></div>
+        </nav>
 
   <!-- Load in order so helpers are available -->
   <script src="js/render.js"></script>

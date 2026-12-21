@@ -8,17 +8,24 @@ const fileInput = document.getElementById("fileInput");
 
 let current = 0;
 let progressSegments = [];
+const slideMenuBtn = document.getElementById("slideMenuBtn");
+const slideMenu = document.getElementById("slideMenu");
+const slideMenuList = document.getElementById("slideMenuList");
+
+let menuItems = [];
 
 function buildProgress() {
   if (!progressBar) return;
   progressBar.innerHTML = "";
-  progressSegments = slides.map((_, idx) => {
+  progressSegments = slides.map((slide, idx) => {
     const seg = document.createElement("div");
+    const title = slide.dataset.title || `Slide ${idx + 1}`;
     seg.className = "progress-segment";
     seg.dataset.index = String(idx);
     seg.setAttribute("role", "button");
     seg.setAttribute("tabindex", "0");
-    seg.setAttribute("aria-label", `Go to slide ${idx + 1}`);
+    seg.setAttribute("aria-label", `Go to slide ${idx + 1}: ${title}`);
+    seg.title = `${idx + 1}. ${title}`;
     seg.innerHTML = '<div class="fill"></div>';
 
     const jump = () => goTo(idx);
@@ -35,6 +42,44 @@ function buildProgress() {
   });
 }
 
+function setMenuOpen(open) {
+  if (!slideMenu || !slideMenuBtn) return;
+  slideMenu.hidden = !open;
+  slideMenuBtn.setAttribute("aria-expanded", String(open));
+}
+
+function buildSlideMenu() {
+  if (!slideMenuList) return;
+  slideMenuList.innerHTML = "";
+  menuItems = slides.map((slide, idx) => {
+    const title = slide.dataset.title || `Slide ${idx + 1}`;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "slide-menu-item";
+    btn.dataset.index = String(idx);
+    btn.innerHTML = `<span class="slide-menu-num">${idx + 1}</span><span>${title}</span>`;
+
+    btn.addEventListener("click", () => {
+      goTo(idx);
+      setMenuOpen(false);
+    });
+
+    slideMenuList.appendChild(btn);
+    return btn;
+  });
+}
+
+slideMenuBtn?.addEventListener("click", (e) => {
+  e.stopPropagation();
+  setMenuOpen(slideMenu.hidden);
+});
+
+document.addEventListener("click", (e) => {
+  if (slideMenu && !slideMenu.hidden && !slideMenu.contains(e.target) && e.target !== slideMenuBtn) {
+    setMenuOpen(false);
+  }
+});
+
 function goTo(index) {
   if (!slides.length) return;
   current = Math.max(0, Math.min(index, slides.length - 1));
@@ -48,6 +93,10 @@ function goTo(index) {
     seg.classList.toggle("done", i < current);
   });
 
+  menuItems.forEach((item, i) => {
+    item.classList.toggle("is-active", i === current);
+  });
+
   if (slideCounter) {
     slideCounter.textContent = `${current + 1} / ${slides.length}`;
   }
@@ -59,7 +108,12 @@ prevBtn?.addEventListener("click", () => goTo(current - 1));
 nextBtn?.addEventListener("click", () => goTo(current + 1));
 
 window.addEventListener("keydown", (e) => {
-  if (e.target?.closest(".top100-scroll")) return;
+  if (e.key === "Escape" && slideMenu && !slideMenu.hidden) {
+    setMenuOpen(false);
+    slideMenuBtn?.focus();
+    return;
+  }
+  if (e.target?.closest(".top100-scroll, .slide-menu")) return;
   if (e.key === "ArrowRight" || e.key === " ") {
     e.preventDefault();
     goTo(current + 1);
@@ -103,4 +157,5 @@ fileInput?.addEventListener("change", (e) => {
 });
 
 buildProgress();
+buildSlideMenu();
 goTo(0);
